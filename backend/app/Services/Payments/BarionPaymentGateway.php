@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Models\Rental;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -21,23 +22,24 @@ class BarionPaymentGateway implements PaymentGateway
         $frontend = config('app.frontend_url');
         $total = (int) round($rental->total_price);
 
-        $response = Http::post($this->baseUrl.'/v2/Payment/Start', [
+        $response = Http::post($this->baseUrl . '/v2/Payment/Start', [
             'POSKey' => $this->posKey,
             'PaymentType' => 'Immediate',
             'GuestCheckOut' => true,
             'FundingSources' => ['All'],
-            'PaymentRequestId' => 'rental-'.$rental->id,
-            'RedirectUrl' => $frontend."/rentals/{$rental->id}/payment-return",
+            'PaymentRequestId' => 'rental-' . $rental->id,
+            'RedirectUrl' => $frontend . "/rentals/{$rental->id}/payment-return",
             'CallbackUrl' => config('services.barion.callback_url'),
             'Locale' => 'hu-HU',
             'Currency' => 'HUF',
             'Transactions' => [[
-                'POSTransactionId' => 'rental-'.$rental->id.'-tx',
+                'POSTransactionId' => 'rental-' . $rental->id . '-tx',
                 'Payee' => $this->payee,
                 'Total' => $total,
                 'Items' => [[
-                    'Name' => 'Bérlés: '.$rental->id.'-tx',
-                    'Description' => 'Eszközbérlés'.$rental->start_date->format('Y-m-d').' - '.$rental->end_date->format('Y-m-d'),
+                    'Name' => 'Bérlés: ' . $rental->id . '-tx',
+                    'Description' => 'Eszközbérlés ' . Carbon::parse($rental->start_date)->format('Y-m-d')
+                        . ' - ' . Carbon::parse($rental->end_date)->format('Y-m-d'),
                     'Quantity' => 1,
                     'Unit' => 'db',
                     'UnitPrice' => $total,
@@ -64,7 +66,7 @@ class BarionPaymentGateway implements PaymentGateway
     public function isPaid(string $paymentId): bool
     {
         $response = Http::withHeaders(['x-pos-key' => $this->posKey])
-            ->get($this->baseUrl."/v4/payment/{$paymentId}/paymentstate");
+            ->get($this->baseUrl . "/v4/payment/{$paymentId}/paymentstate");
 
         if ($response->failed()) {
             return false;

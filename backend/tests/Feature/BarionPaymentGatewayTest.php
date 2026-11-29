@@ -29,7 +29,7 @@ class BarionPaymentGatewayTest extends TestCase
 
         return Rental::factory()->for($gear)->for($renter, 'renter')->accepted()->create([
             'total_price' => '7000.00',
-        ]);
+        ])->fresh();
     }
 
     public function test_start_payment_returns_payment_id_and_gateway_url(): void
