@@ -21,7 +21,7 @@ class RentalDetailResource extends RentalResource
         return array_merge(parent::toArray($request), [
             'contact' => $this->when(
                 $revealed,
-                fn() => $isRenter
+                fn () => $isRenter
                     ? [
                         'address' => $this->gear->address,
                         'phone' => $this->gear->user->phone,
@@ -32,7 +32,7 @@ class RentalDetailResource extends RentalResource
             ),
             'handover_token' => $this->when(
                 $this->status === 'accepted' && $isOwner,
-                fn() => $this->handover_token
+                fn () => $this->handover_token
             ),
         ]);
     }

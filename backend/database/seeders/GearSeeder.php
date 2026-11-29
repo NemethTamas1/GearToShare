@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Gear;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class GearSeeder extends Seeder
@@ -16,8 +15,9 @@ class GearSeeder extends Seeder
     {
         $owner = User::where('email', 'owner@gmail.com')->first();
 
-        if (!$owner) {
+        if (! $owner) {
             $this->command->warn('GearSeeder: nincs elérhető user, seedelés kihagyva.');
+
             return;
         }
 

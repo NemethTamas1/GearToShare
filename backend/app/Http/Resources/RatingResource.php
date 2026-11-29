@@ -20,7 +20,7 @@ class RatingResource extends JsonResource
             'score' => $this->score,
             'comment' => $this->comment,
             'created_at' => $this->created_at,
-            'rater' => $this->whenLoaded('rater', fn() => [
+            'rater' => $this->whenLoaded('rater', fn () => [
                 'id' => $this->rater->id,
                 'name' => $this->rater->name,
             ]),

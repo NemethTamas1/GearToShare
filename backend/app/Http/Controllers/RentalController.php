@@ -26,7 +26,7 @@ class RentalController extends Controller
         $gear = Gear::findOrFail($request->validated('gear_id'));
 
         if ($gear->user_id === $request->user()->id) {
-            abort(422, "Nem bérelheted ki a saját eszközödet.");
+            abort(422, 'Nem bérelheted ki a saját eszközödet.');
         }
 
         $days = Carbon::parse($request->validated('start_date'))
@@ -49,7 +49,7 @@ class RentalController extends Controller
         $isOwner = $user->id === $rental->gear->user_id;
 
         if (! $isRenter && ! $isOwner) {
-            abort(403, "Unauthorized action.");
+            abort(403, 'Unauthorized action.');
         }
 
         return new RentalDetailResource($rental);
@@ -58,11 +58,11 @@ class RentalController extends Controller
     public function update(UpdateRentalRequest $request, Rental $rental)
     {
         if ($rental->gear->user_id !== $request->user()->id) {
-            abort(403, "Unauthorized action.");
+            abort(403, 'Unauthorized action.');
         }
 
         if ($rental->status !== 'pending') {
-            abort(422, "Csak függőben lévő kérelem állapota módosítható.");
+            abort(422, 'Csak függőben lévő kérelem állapota módosítható.');
         }
 
         $rental->status = $request->validated('status');
@@ -98,18 +98,23 @@ class RentalController extends Controller
         $request->validate(['token' => ['required', 'string']]);
 
         if ($request->user()->id !== $rental->renter_id) {
-            abort(403, "Unauthorized action.");
+            abort(403, 'Unauthorized action.');
         }
 
         if ($rental->status !== 'accepted') {
-            abort(422, "Ez a bérlés nem vehető át.");
+            abort(422, 'Ez a bérlés nem vehető át.');
         }
 
         if (! $rental->handover_token || ! hash_equals($rental->handover_token, $request->input('token'))) {
-            abort(422, "Érvénytelen átvételi kód.");
+            abort(422, 'Érvénytelen átvételi kód.');
         }
 
-        $result = $payments->startPayment($rental);
+        try {
+            $result = $payments->startPayment($rental);
+        } catch (\RuntimeException $e) {
+            report($e);
+            abort(502, 'A fizetés indítása most nem sikerült, próbáld újra később.');
+        }
 
         $rental->barion_payment_id = $result->paymentId;
         $rental->save();
@@ -120,7 +125,7 @@ class RentalController extends Controller
     public function completePayment(Request $request, Rental $rental, PaymentGateway $payments)
     {
         if ($request->user()->id !== $rental->renter_id) {
-            abort(403, "Unauthorized action.");
+            abort(403, 'Unauthorized action.');
         }
 
         if ($rental->status === 'active') {
@@ -128,15 +133,15 @@ class RentalController extends Controller
         }
 
         if ($rental->status !== 'accepted') {
-            abort(422, "Ez a bérlés nem véglegesíthető.");
+            abort(422, 'Ez a bérlés nem véglegesíthető.');
         }
 
-        if (!$rental->barion_payment_id) {
-            abort(422, "Ehhez a bérléshez nincs elindított fizetés.");
+        if (! $rental->barion_payment_id) {
+            abort(422, 'Ehhez a bérléshez nincs elindított fizetés.');
         }
 
         if (! $payments->isPaid($rental->barion_payment_id)) {
-            abort(422, "A fizetés még nem érkezett meg.");
+            abort(422, 'A fizetés még nem érkezett meg.');
         }
 
         DB::transaction(function () use ($rental) {
@@ -154,7 +159,7 @@ class RentalController extends Controller
         $userId = $request->user()->id;
 
         $rentals = Rental::where('renter_id', $userId)
-            ->orWhereHas('gear', fn($q) => $q->where('user_id', $userId))
+            ->orWhereHas('gear', fn ($q) => $q->where('user_id', $userId))
             ->with(['gear', 'renter'])
             ->latest()
             ->get();

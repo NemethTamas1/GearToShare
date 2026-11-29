@@ -83,11 +83,13 @@ A `GET /api/gears` minden gear mellé egy számított `is_rented` mezőt ad, ami
 | `test_accepting_a_rental_generates_handover_token` | Elfogadáskor generálódik a token |
 | `test_owner_sees_handover_token` | A tulajdonos látja a tokent |
 | `test_renter_does_not_see_handover_token` | A bérlő nem látja a tokent |
-| `test_renter_can_confirm_handover_with_valid_token` | Jó tokennel → 200, `active`, token törölve, `handover_confirmed_at` kitöltve |
+| `test_renter_can_confirm_handover_with_valid_token` Jó tokennel → 200 és `redirect_url`. A bérlés `accepted` marad, a `barion_payment_id` kitöltődik, a token megmarad, a `handover_confirmed_at` null |
 | `test_confirm_handover_rejects_wrong_token` | Rossz token → 422, a státusz marad `accepted` |
 | `test_owner_cannot_confirm_handover` | A tulajdonos nem erősítheti meg → 403 |
+| `test_confirm_handover_returns_502_when_payment_start_fails` | Hibázó fizetési szolgáltatónál (`startPayment` kivételt dob) → 502, a bérlés `accepted`, a token megvan, a `barion_payment_id` null |
 | `test_complete_payment_is_idempotent` | Másodszor ugyanazzal a tokennel → 422 |
 | `test_renter_sees_own_rental_in_myrentals` | A bérlő látja a saját bérlését a `GET /api/myrentals` listában |
+| `test_complete_payment_fails_when_payment_is_not_paid` | `isPaid` hamis → 422, a bérlés `accepted`, a token megmarad (újrapróbálható) |
 | `test_owner_sees_rental_received_on_own_gear_in_myrentals` | A tulajdonos látja a saját gear-jére érkezett bérlést |
 | `test_unrelated_user_sees_empty_myrentals` | Idegen user üres listát kap |
 | `test_guest_cannot_list_myrentals` | Vendég → 401 |
@@ -117,6 +119,18 @@ A `GET /api/gears` minden gear mellé egy számított `is_rented` mezőt ad, ami
 | `test_guest_cannot_rate` | Bejelentkezés nélkül → 401 |
 | `test_received_ratings_returns_average_and_count_for_current_user_only` | A `GET /api/myratings` csak a nekem szóló értékeléseket adja, helyes átlaggal és darabszámmal |
 
+### Fizetési tesztek: miért a `FakePaymentGateway`
+
+A `RentalTest` a bérlési logikát teszteli, nem a Bariont. A `phpunit.xml` `PAYMENT_DRIVER=fake` értéke a `.env`-nél erősebb, ezért teszt alatt az `AppServiceProvider` mindig a `FakePaymentGateway`-t köti be, és valódi hálózati hívás nincs.
+
+A hibaágakat a tesztben felülírt bindinggal érjük el: a `$this->app->bind(PaymentGateway::class, ...)` egy névtelen osztályt ad, amely kivételt dob (`startPayment`) vagy `false`-t ad (`isPaid`). A bind a kérés **előtt** áll, mert a container a kérés pillanatában oldja fel az interfészt. Így bizonyítható, hogy:
+
+- fizetés ellenőrzése nélkül a bérlés nem lesz `active`,
+- a szolgáltató hibája `502`, nem `500`,
+- hiba esetén a bérlés és a token érintetlen, a bérlő újrapróbálhatja.
+
+A `BarionPaymentGateway` saját tesztjei külön fájlban vannak (`BarionPaymentGatewayTest`, `Http::fake()`).
+
 
 ### Teszt-segéd: `completedRental()`
 
@@ -129,6 +143,24 @@ A `RentalFactory::completed()` közvetlenül `completed` rekordot állít elő. 
 ### Kettős védelem a dupla értékelés ellen
 
 A második értékelés ellen két szinten van védelem: a `RatingController` `422`-t ad, és a `ratings` tábla `(rental_id, rater_id)` egyedi kulcsa adatbázis szinten is megakadályozza. A `test_cannot_rate_same_rental_twice` az első szintet ellenőrzi. Ha a controller-ellenőrzés hibázna, az egyedi kulcs `500`-at okozna `422` helyett, ez a teszt ezt az esetet fogja meg.
+
+## BarionPaymentGatewayTest
+
+A `BarionPaymentGateway` osztály tesztjei. Valódi hálózati hívás nincs: a `Http::fake()` hamis Barion-választ ad, a gateway-t közvetlenül példányosítjuk (`new BarionPaymentGateway('http://barion.test', 'teszt-kulcs', 'teszt@mail.hu')`), így a teszt nem függ a `PAYMENT_DRIVER` beállítástól.
+
+| Teszt | Mit bizonyít |
+|---|---|
+| `test_start_payment_returns_payment_id_and_gateway_url` | A válaszból jól olvassa a `PaymentId`-t és a `GatewayUrl`-t |
+| `test_start_payment_sends_correct_request` | A kimenő kérés helyes: `Currency` = `HUF`, `Total` egész szám, `POSKey` a konstruktoré (`Http::assertSent`) |
+| `test_start_payment_throws_when_barion_returns_error` | Hibás Barion-válasznál (`401`) `RuntimeException` |
+| `test_is_paid_returns_true_when_status_is_succeeded` | Csak a `Succeeded` státusz jelent fizetettet |
+| `test_is_paid_returns_false_when_status_is_prepared` | `Prepared` esetén nem fizetett |
+| `test_is_paid_returns_false_when_status_is_canceled` | `Canceled` esetén nem fizetett |
+| `test_is_paid_returns_false_when_barion_returns_server_error` | Barion hiba (`500`) esetén nem fizetett (biztonságos irány) |
+
+A teljes backend tesztszám: **69**.
+
+A bérlési logika tesztjei (`RentalTest`) a `FakePaymentGateway`-t használják: a `phpunit.xml` `PAYMENT_DRIVER=fake` értéke a `.env`-nél erősebb, ezért teszt alatt soha nem fut valódi Barion-hívás. A valódi sandboxot kézzel, teszt kártyákkal próbáljuk ki.
 
 ## Nyitott, még nem lefedett terület
 

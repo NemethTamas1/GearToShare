@@ -33,15 +33,15 @@ class GearFactory extends Factory
 
     public function handTool(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'category' => 'hand_tool',
-            'attributes' => null
+            'attributes' => null,
         ]);
     }
 
     public function cordless(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'category' => 'cordless',
             'attributes' => [
                 'battery_capacity_mah' => $this->faker->randomElement([1500, 2000, 4000, 5000]),
@@ -50,9 +50,9 @@ class GearFactory extends Factory
         ]);
     }
 
-    public function corded():static
+    public function corded(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'category' => 'corded',
             'attributes' => [
                 'power_w' => $this->faker->randomElement([650, 850, 1100, 1700]),
@@ -63,7 +63,7 @@ class GearFactory extends Factory
 
     public function machine(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'category' => 'machine',
             'attributes' => [
                 'load_capacity_kg' => $this->faker->numberBetween(200, 2000),
@@ -76,6 +76,6 @@ class GearFactory extends Factory
 
     public function draft(): static
     {
-        return $this->state(fn() => ['status' => 'draft']);
+        return $this->state(fn () => ['status' => 'draft']);
     }
 }

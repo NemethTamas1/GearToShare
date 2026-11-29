@@ -16,11 +16,11 @@ Route::apiResource('/users', UserController::class);
 
 Route::middleware('auth:sanctum')->group(function () {
     // Gears
-    Route::post("/gears", [GearController::class, "store"]);
-    Route::put("/gears/{gear}", [GearController::class, "update"]);
-    Route::delete("/gears/{gear}", [GearController::class, "destroy"]);
-    Route::get('/mygears', [GearController::class, "mine"]);
-    Route::patch('/gears/{gear}/status', [GearController::class, "updateStatus"]);
+    Route::post('/gears', [GearController::class, 'store']);
+    Route::put('/gears/{gear}', [GearController::class, 'update']);
+    Route::delete('/gears/{gear}', [GearController::class, 'destroy']);
+    Route::get('/mygears', [GearController::class, 'mine']);
+    Route::patch('/gears/{gear}/status', [GearController::class, 'updateStatus']);
 
     // Rentals
     Route::post('/rentals', [RentalController::class, 'store']);
@@ -29,7 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/rentals/incoming', [RentalController::class, 'incoming']);
     Route::get('/rentals/{rental}', [RentalController::class, 'show']);
     Route::post('/rentals/{rental}/complete-payment', [RentalController::class, 'completePayment']);
-    
+
     // Ratings
     Route::post('/rentals/{rental}/ratings', [RatingController::class, 'store']);
     Route::get('/myratings', [RatingController::class, 'received']);
@@ -38,9 +38,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/rentals/{rental}/confirm-handover', [RentalController::class, 'confirmHandover']);
 });
 
-
-Route::get("/gears", [GearController::class, "index"]);
-Route::get("/gears/{gear}", [GearController::class, "show"]);
+Route::get('/gears', [GearController::class, 'index']);
+Route::get('/gears/{gear}', [GearController::class, 'show']);
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);

@@ -8,12 +8,10 @@ use App\Models\User;
 use App\Services\Payments\PaymentGateway;
 use App\Services\Payments\PaymentResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class RentalTest extends TestCase
 {
-
     use RefreshDatabase;
 
     public function test_authenticated_user_can_create_rental_request(): void
@@ -342,7 +340,6 @@ class RentalTest extends TestCase
             ->postAsFrontend("/api/rentals/{$rental->id}/complete-payment")
             ->assertStatus(200);
 
-
         $fresh = $rental->fresh();
         $this->assertSame('active', $fresh->status);
         $this->assertNull($fresh->handover_token);
@@ -424,34 +421,68 @@ class RentalTest extends TestCase
     }
 
     public function test_complete_payment_fails_when_payment_is_not_paid(): void
-{
-    $this->app->bind(PaymentGateway::class, fn () => new class implements PaymentGateway {
-        public function startPayment(Rental $rental): PaymentResult
+    {
+        $this->app->bind(PaymentGateway::class, fn () => new class implements PaymentGateway
         {
-            return new PaymentResult('x', 'http://x');
-        }
+            public function startPayment(Rental $rental): PaymentResult
+            {
+                return new PaymentResult('x', 'http://x');
+            }
 
-        public function isPaid(string $paymentId): bool
+            public function isPaid(string $paymentId): bool
+            {
+                return false;
+            }
+        });
+
+        $owner = User::factory()->create();
+        $renter = User::factory()->create();
+        $gear = Gear::factory()->for($owner)->handTool()->create();
+        $rental = Rental::factory()->for($gear)->for($renter, 'renter')->accepted()->create([
+            'handover_token' => 'test-token',
+            'barion_payment_id' => 'fake_123',
+        ]);
+
+        $this->actingAs($renter)
+            ->postAsFrontend("/api/rentals/{$rental->id}/complete-payment")
+            ->assertStatus(422);
+
+        $fresh = $rental->fresh();
+        $this->assertSame('accepted', $fresh->status);
+        $this->assertSame('test-token', $fresh->handover_token);
+        $this->assertNull($fresh->handover_confirmed_at);
+    }
+
+    public function test_confirm_handover_returns_502_when_payment_start_fails(): void
+    {
+        $this->app->bind(PaymentGateway::class, fn () => new class implements PaymentGateway
         {
-            return false;
-        }
-    });
+            public function startPayment(Rental $rental): PaymentResult
+            {
+                throw new \RuntimeException('Barion down');
+            }
 
-    $owner = User::factory()->create();
-    $renter = User::factory()->create();
-    $gear = Gear::factory()->for($owner)->handTool()->create();
-    $rental = Rental::factory()->for($gear)->for($renter, 'renter')->accepted()->create([
-        'handover_token' => 'test-token',
-        'barion_payment_id' => 'fake_123',
-    ]);
+            public function isPaid(string $paymentId): bool
+            {
+                return false;
+            }
+        });
 
-    $this->actingAs($renter)
-        ->postAsFrontend("/api/rentals/{$rental->id}/complete-payment")
-        ->assertStatus(422);
+        $owner = User::factory()->create();
+        $renter = User::factory()->create();
+        $gear = Gear::factory()->for($owner)->handTool()->create();
+        $rental = Rental::factory()->for($gear)->for($renter, 'renter')->accepted()->create([
+            'handover_token' => 'test-token',
+            'barion_payment_id' => null,
+        ]);
 
-    $fresh = $rental->fresh();
-    $this->assertSame('accepted', $fresh->status);
-    $this->assertSame('test-token', $fresh->handover_token);
-    $this->assertNull($fresh->handover_confirmed_at);
-}
+        $this->actingAs($renter)
+            ->postAsFrontend("/api/rentals/{$rental->id}/confirm-handover", ['token' => 'test-token'])
+            ->assertStatus(502);
+
+        $fresh = $rental->fresh();
+        $this->assertSame('accepted', $fresh->status);
+        $this->assertSame('test-token', $fresh->handover_token);
+        $this->assertNull($fresh->barion_payment_id);
+    }
 }

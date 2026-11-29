@@ -23,10 +23,10 @@ class AuthRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "name" => ["string", "required", "max:100"],
-            "email" => ["required", "string", "max:255", "email:rfc", "unique:users,email"],
-            "password" => ["required", "string", "min:8", "confirmed"],
-            "phone" => ["required", "max:30", "string"],
+            'name' => ['string', 'required', 'max:100'],
+            'email' => ['required', 'string', 'max:255', 'email:rfc', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'phone' => ['required', 'max:30', 'string'],
         ];
     }
 }
