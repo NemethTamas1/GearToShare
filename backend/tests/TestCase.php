@@ -10,7 +10,7 @@ abstract class TestCase extends BaseTestCase
     {
         return [
             'Origin' => 'http://localhost',
-            'Accept' => 'application/json'
+            'Accept' => 'application/json',
         ];
     }
 

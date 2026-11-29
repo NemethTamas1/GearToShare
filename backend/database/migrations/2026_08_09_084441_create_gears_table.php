@@ -13,15 +13,15 @@ return new class extends Migration
     {
         Schema::create('gears', function (Blueprint $table) {
             $table->id();
-            $table->foreignId("user_id")->constrained("users")->cascadeOnDelete();
-            $table->string("title", 150);
-            $table->text("description")->nullable();
-            $table->enum("category", ["hand_tool", "cordless", "corded", "machine"]);
-            $table->json("attributes")->nullable();
-            $table->decimal("price_per_day", 8, 2);
-            $table->string("city", 100)->index();
-            $table->string("address", 255);
-            $table->string("status", 20)->default("draft");
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('title', 150);
+            $table->text('description')->nullable();
+            $table->enum('category', ['hand_tool', 'cordless', 'corded', 'machine']);
+            $table->json('attributes')->nullable();
+            $table->decimal('price_per_day', 8, 2);
+            $table->string('city', 100)->index();
+            $table->string('address', 255);
+            $table->string('status', 20)->default('draft');
             $table->timestamps();
         });
     }

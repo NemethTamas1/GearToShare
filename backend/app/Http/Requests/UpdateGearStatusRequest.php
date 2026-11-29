@@ -24,7 +24,7 @@ class UpdateGearStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "status" => ['required', 'string', Rule::in(['draft', 'available', 'unavailable'])]
+            'status' => ['required', 'string', Rule::in(['draft', 'available', 'unavailable'])],
         ];
     }
 }

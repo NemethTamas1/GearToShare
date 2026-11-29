@@ -6,7 +6,6 @@ use App\Models\Gear;
 use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class GearTest extends TestCase
@@ -18,16 +17,16 @@ class GearTest extends TestCase
         $user = User::factory()->create();
 
         $payload = [
-            "title" => "Teszt kalapács",
-            "description" => "Sima kalapács",
-            "category" => "hand_tool",
-            "price_per_day" => "1000.00",
-            "city" => "Budapest",
-            "address" => "Teszt utca 1.",
+            'title' => 'Teszt kalapács',
+            'description' => 'Sima kalapács',
+            'category' => 'hand_tool',
+            'price_per_day' => '1000.00',
+            'city' => 'Budapest',
+            'address' => 'Teszt utca 1.',
         ];
 
         $this->actingAs($user)
-            ->postAsFrontend("/api/gears", $payload)
+            ->postAsFrontend('/api/gears', $payload)
             ->assertStatus(201);
 
         $this->assertDatabaseHas('gears', [
@@ -39,14 +38,14 @@ class GearTest extends TestCase
     public function test_guest_cannot_create_gear(): void
     {
         $payload = [
-            "title" => "Teszt kalapács",
-            "category" => "hand_tool",
-            "price_per_day" => "1000.00",
-            "city" => "Budapest",
-            "address" => "Teszt utca 1.",
+            'title' => 'Teszt kalapács',
+            'category' => 'hand_tool',
+            'price_per_day' => '1000.00',
+            'city' => 'Budapest',
+            'address' => 'Teszt utca 1.',
         ];
 
-        $this->postAsFrontend("/api/gears", $payload)
+        $this->postAsFrontend('/api/gears', $payload)
             ->assertStatus(401);
     }
 
@@ -55,7 +54,7 @@ class GearTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->postAsFrontend("/api/gears", [])
+            ->postAsFrontend('/api/gears', [])
             ->assertStatus(422);
     }
 
@@ -64,16 +63,16 @@ class GearTest extends TestCase
         $user = User::factory()->create();
 
         $payload = [
-            "title" => "Akkus fúró",
-            "category" => "cordless",
-            "price_per_day" => "2000.00",
-            "city" => "Budapest",
-            "address" => "Teszt utca 1.",
+            'title' => 'Akkus fúró',
+            'category' => 'cordless',
+            'price_per_day' => '2000.00',
+            'city' => 'Budapest',
+            'address' => 'Teszt utca 1.',
             // battery_capacity_mah hiányzik
         ];
 
         $this->actingAs($user)
-            ->postAsFrontend("/api/gears", $payload)
+            ->postAsFrontend('/api/gears', $payload)
             ->assertStatus(422)
             ->assertJsonValidationErrors(['attributes.battery_capacity_mah']);
     }
@@ -83,18 +82,18 @@ class GearTest extends TestCase
         $user = User::factory()->create();
 
         $payload = [
-            "title" => "Sima kalapács",
-            "category" => "hand_tool",
-            "price_per_day" => "1000.00",
-            "city" => "Budapest",
-            "address" => "Teszt utca 1.",
-            "attributes" => [
-                "power_w" => 500, // nem odavaló mező hand_tool-hoz
+            'title' => 'Sima kalapács',
+            'category' => 'hand_tool',
+            'price_per_day' => '1000.00',
+            'city' => 'Budapest',
+            'address' => 'Teszt utca 1.',
+            'attributes' => [
+                'power_w' => 500, // nem odavaló mező hand_tool-hoz
             ],
         ];
 
         $this->actingAs($user)
-            ->postAsFrontend("/api/gears", $payload)
+            ->postAsFrontend('/api/gears', $payload)
             ->assertStatus(422)
             ->assertJsonValidationErrors(['attributes.power_w']);
     }
@@ -105,12 +104,12 @@ class GearTest extends TestCase
         $gear = Gear::factory()->for($owner)->handTool()->create();
 
         $payload = [
-            "title" => "Frissített cím",
-            "description" => $gear->description,
-            "category" => $gear->category,
-            "price_per_day" => "1500.00",
-            "city" => $gear->city,
-            "address" => $gear->address,
+            'title' => 'Frissített cím',
+            'description' => $gear->description,
+            'category' => $gear->category,
+            'price_per_day' => '1500.00',
+            'city' => $gear->city,
+            'address' => $gear->address,
         ];
 
         $this->actingAs($owner)
@@ -130,12 +129,12 @@ class GearTest extends TestCase
         $gear = Gear::factory()->for($owner)->handTool()->create();
 
         $payload = [
-            "title" => "Illetéktelen módosítás",
-            "description" => $gear->description,
-            "category" => $gear->category,
-            "price_per_day" => "1500.00",
-            "city" => $gear->city,
-            "address" => $gear->address,
+            'title' => 'Illetéktelen módosítás',
+            'description' => $gear->description,
+            'category' => $gear->category,
+            'price_per_day' => '1500.00',
+            'city' => $gear->city,
+            'address' => $gear->address,
         ];
 
         $this->actingAs($otherUser)

@@ -2,12 +2,10 @@
 
 namespace App\Providers;
 
-use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\BarionPaymentGateway;
+use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\PaymentGateway;
 use Illuminate\Support\ServiceProvider;
-
-
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
                     config('services.barion.pos_key'),
                     config('services.barion.payee')
                 )
-                : new FakePaymentGateway();
+                : new FakePaymentGateway;
         });
     }
 

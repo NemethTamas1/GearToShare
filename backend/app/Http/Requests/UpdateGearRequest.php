@@ -24,52 +24,52 @@ class UpdateGearRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "title" => ["string", "max:150", "min:0", "required"],
-            "description" => ["string", "nullable"],
-            "price_per_day" => ["required", "numeric", "min:0", "decimal:2"],
-            "city" => ["string", "max:100", "min:0", "required"],
-            "address" => ["string", "max:255", "min:0", "required"],
+            'title' => ['string', 'max:150', 'min:0', 'required'],
+            'description' => ['string', 'nullable'],
+            'price_per_day' => ['required', 'numeric', 'min:0', 'decimal:2'],
+            'city' => ['string', 'max:100', 'min:0', 'required'],
+            'address' => ['string', 'max:255', 'min:0', 'required'],
 
-            "attributes.battery_capacity_mAh" => [
-                "prohibited_unless:category,power_tool",
-                "required_if:category,power_tool",
-                "integer",
-                "min:0"
+            'attributes.battery_capacity_mAh' => [
+                'prohibited_unless:category,power_tool',
+                'required_if:category,power_tool',
+                'integer',
+                'min:0',
             ],
 
-            "attributes.modes" => [
-                "prohibited_unless:category,power_tool",
-                "array",
-                "min:1",
+            'attributes.modes' => [
+                'prohibited_unless:category,power_tool',
+                'array',
+                'min:1',
             ],
-            "attributes.modes.*" => ["string", Rule::in(["drill", "hammer_drill", "chiseling"])],
+            'attributes.modes.*' => ['string', Rule::in(['drill', 'hammer_drill', 'chiseling'])],
 
-            "attributes.load_capacity_kg" => [
-                "prohibited_unless:category,machine",
-                "required_if:category,machine",
-                "numeric",
-                "min:0",
-            ],
-
-            "attributes.fuel_type" => [
-                "prohibited_unless:category,machine",
-                "required_if:category,machine",
-                "string",
-                Rule::in(["benzin", "dizel", "elektromos"]),
+            'attributes.load_capacity_kg' => [
+                'prohibited_unless:category,machine',
+                'required_if:category,machine',
+                'numeric',
+                'min:0',
             ],
 
-            "attributes.fuel_tank_l" => [
-                "prohibited_unless:category,machine",
-                "required_if:category,machine",
-                "numeric",
-                "min:0",
+            'attributes.fuel_type' => [
+                'prohibited_unless:category,machine',
+                'required_if:category,machine',
+                'string',
+                Rule::in(['benzin', 'dizel', 'elektromos']),
             ],
 
-            "attributes.horsepower" => [
-                "prohibited_unless:category,machine",
-                "required_if:category,machine",
-                "numeric",
-                "min:0",
+            'attributes.fuel_tank_l' => [
+                'prohibited_unless:category,machine',
+                'required_if:category,machine',
+                'numeric',
+                'min:0',
+            ],
+
+            'attributes.horsepower' => [
+                'prohibited_unless:category,machine',
+                'required_if:category,machine',
+                'numeric',
+                'min:0',
             ],
 
         ];

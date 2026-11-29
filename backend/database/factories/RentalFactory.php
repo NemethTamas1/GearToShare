@@ -20,7 +20,7 @@ class RentalFactory extends Factory
     public function definition(): array
     {
         $startDate = $this->faker->dateTimeBetween('now', '+2 weeks');
-        $endDate = (clone $startDate)->modify('+' . $this->faker->numberBetween(1, 7) . ' days');
+        $endDate = (clone $startDate)->modify('+'.$this->faker->numberBetween(1, 7).' days');
 
         return [
             'gear_id' => Gear::factory(),
@@ -37,7 +37,7 @@ class RentalFactory extends Factory
 
     public function accepted(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'status' => 'accepted',
             'handover_token' => $this->faker->uuid(),
         ]);
@@ -45,19 +45,19 @@ class RentalFactory extends Factory
 
     public function active(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'status' => 'active',
             'handover_confirmed_at' => now(),
-            'barion_payment_id' => 'mock_barion_' . $this->faker->uuid(),
+            'barion_payment_id' => 'mock_barion_'.$this->faker->uuid(),
         ]);
     }
 
     public function completed(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'status' => 'completed',
             'handover_confirmed_at' => now()->subDays(3),
-            'barion_payment_id' => 'mock_barion_' . $this->faker->uuid(),
+            'barion_payment_id' => 'mock_barion_'.$this->faker->uuid(),
         ]);
     }
 }

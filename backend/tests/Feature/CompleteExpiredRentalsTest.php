@@ -6,7 +6,6 @@ use App\Models\Gear;
 use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class CompleteExpiredRentalsTest extends TestCase

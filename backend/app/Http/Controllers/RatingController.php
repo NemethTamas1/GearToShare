@@ -16,7 +16,7 @@ class RatingController extends Controller
         $ownerId = $rental->gear->user_id;
 
         if ($user->id !== $rental->renter_id && $user->id !== $ownerId) {
-            abort(403, "Unauthorized action");
+            abort(403, 'Unauthorized action');
         }
 
         if ($rental->status !== 'completed') {

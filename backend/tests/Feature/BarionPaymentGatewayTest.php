@@ -18,7 +18,7 @@ class BarionPaymentGatewayTest extends TestCase
 
     private function gateway(): BarionPaymentGateway
     {
-        return new BarionPaymentGateway('http://barion.test', 'teszt-kulcs', "teszt@mail.hu");
+        return new BarionPaymentGateway('http://barion.test', 'teszt-kulcs', 'teszt@mail.hu');
     }
 
     private function rental(): Rental
@@ -70,8 +70,8 @@ class BarionPaymentGatewayTest extends TestCase
         Http::fake([
             'barion.test/v2/Payment/Start' => Http::response([
                 'Errors' => [
-                    ["ErrorCode" => 'ShopIsInDraftState', 'Title' => 'Your shop is in draft state.'],
-                ]
+                    ['ErrorCode' => 'ShopIsInDraftState', 'Title' => 'Your shop is in draft state.'],
+                ],
             ], 401),
         ]);
 
@@ -84,7 +84,7 @@ class BarionPaymentGatewayTest extends TestCase
     {
         Http::fake([
             'barion.test/v4/payment/abc-123/paymentstate' => Http::response([
-                "Status" => "Succeeded",
+                'Status' => 'Succeeded',
             ], 200),
         ]);
 
@@ -95,7 +95,7 @@ class BarionPaymentGatewayTest extends TestCase
     {
         Http::fake([
             'barion.test/v4/payment/abc-123/paymentstate' => Http::response([
-                "Status" => "Prepared"
+                'Status' => 'Prepared',
             ], 200),
         ]);
 
@@ -106,7 +106,7 @@ class BarionPaymentGatewayTest extends TestCase
     {
         Http::fake([
             'barion.test/v4/payment/abc-123/paymentstate' => Http::response([
-                "Status" => "Canceled"
+                'Status' => 'Canceled',
             ], 200),
         ]);
 
