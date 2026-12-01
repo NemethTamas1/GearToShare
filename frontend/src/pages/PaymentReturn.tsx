@@ -5,22 +5,42 @@ import api from '../lib/axios';
 
 type Status = 'loading' | 'success' | 'error';
 
+const MAX_ATTEMPTS = 5;
+const INTERVAL_MS = 2000;
+
 export default function PaymentReturn() {
   const { id } = useParams();
   const [status, setStatus] = useState<Status>('loading');
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    api.post(`/api/rentals/${id}/complete-payment`)
-      .then(() => setStatus('success'))
-      .catch((err) => {
-        setMessage(
-          axios.isAxiosError(err)
-            ? err.response?.data?.message ?? 'Nem sikerült ellenőrizni a fizetést.'
-            : 'Nem sikerült ellenőrizni a fizetést.'
-        );
-        setStatus('error');
-      });
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const check = async (attempt: number) => {
+      try {
+        await api.post(`/api/rentals/${id}/complete-payment`);
+        if (!cancelled) setStatus('success');
+      } catch (error) {
+        if (cancelled) return;
+
+        const stillProcessing = axios.isAxiosError(error) && error.response?.status === 422;
+
+        if (stillProcessing && attempt < MAX_ATTEMPTS) {
+          timer = setTimeout(() => check(attempt + 1), INTERVAL_MS)
+        } else {
+          setMessage('A fizetés ellenőrzése nem sikerült.')
+          setStatus('error');
+        }
+      };
+    };
+
+    check(1);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [id]);
 
   return (
